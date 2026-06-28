@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.K Restaurant & Fast Food - A Taste You Can Remember</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #e74c3c;
+            --secondary: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --white: #ffffff;
+            --success: #27ae60;
+            --warning: #f1c40f;
+            --gradient: linear-gradient(135deg, #e74c3c, #f39c12);
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            overflow-x: hidden;
+            background: #fafafa;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--light);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--white);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        #preloader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .loader-container {
+            text-align: center;
+        }
+        .loader-logo {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--white);
+            font-weight: 800;
+            animation: logoPulse 1.5s ease-in-out infinite;
+            margin: 0 auto 1rem;
+        }
+        .loader-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            animation: fadeIn 1s ease;
+        }
+        .loader-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid var(--light);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 1rem auto 0;
+        }
+
+        /* Logo Styles */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--white);
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+            transition: var(--transition);
+            animation: float 3s ease-in-out infinite;
+        }
+        .logo-icon:hover {
+            transform: rotate(10deg) scale(1.1);
+        }
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .logo-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: #95a5a6;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(44, 62, 80, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: var(--transition);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        .navbar.scrolled {
+            background: rgba(44, 62, 80, 0.98);
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-link {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: var(--transition);
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: var(--transition);
+        }
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+        }
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: var(--white);
+            transition: var(--transition);
+        }
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 50%, rgba(0,0,0,0.5));
+        }
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 1s ease;
+        }
+        .hero-logo {
+            width: 150px;
+            height: 150px;
+            background: var(--gradient);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: var(--white);
+            font-weight: 800;
+            margin: 0 auto 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: var(--gradient);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+            animation: pulse 2s infinite;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Sections */
+        .section {
+            padding: 5rem 2rem;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            animation: fadeIn 1s ease;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: var(--gradient);
+            margin: 1rem auto;
+            border-radius: 2px;
+        }
+
+        /* Services Section with Image Placeholders */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .service-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            animation: fadeInUp 0.6s ease;
+            border: 1px solid #eee;
+        }
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .service-image {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+        .service-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .service-card:hover .service-image img {
+            transform: scale(1.1);
+        }
+        .service-image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 1rem;
+            color: white;
+        }
+        .service-image-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .service-info {
+            padding: 2rem;
+        }
+        .service-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        .service-info p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+        .service-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .feature-tag {
+            background: var(--light);
+            color: var(--dark);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .service-cta {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: var(--gradient);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        .service-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Product Categories */
+        .categories {
+            background: var(--white);
+        }
+        .category-filter {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+        .filter-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--gradient);
+            color: var(--white);
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.3);
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .product-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            animation: fadeInUp 0.6s ease;
+            cursor: pointer;
+            border: 1px solid #eee;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .product-image {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover .product-image img {
+            transform: scale(1.1);
+        }
+        .product-image-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+        }
+        .product-image-loading.hidden {
+            display: none;
+        }
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #ddd;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--secondary);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 2;
+        }
+        .product-info {
+            padding: 1.5rem;
+        }
+        .product-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .product-description {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .add-to-cart {
+            padding: 0.5rem 1.5rem;
+            background: var(--gradient);
+            color: var(--white);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+        .add-to-cart:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        /* About Section */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: center;
+        }
+        .founder-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid #eee;
+        }
+        .founder-avatar {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--gradient);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: var(--white);
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3);
+            overflow: hidden;
+        }
+        .founder-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Contact Form */
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+        }
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid #eee;
+        }
+        .info-item:hover {
+            transform: translateX(10px);
+        }
+        .info-icon {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        /* Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background: var(--white);
+            box-shadow: -5px 0 30px rgba(0,0,0,0.2);
+            z-index: 1001;
+            transition: var(--transition);
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        .cart-sidebar.open {
+            right: 0;
+        }
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+        }
+        .cart-overlay.active {
+            display: block;
+        }
+        .cart-items {
+            margin: 2rem 0;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .cart-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: var(--white);
+            padding: 3rem 2rem 1rem;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .footer-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--white);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+            50% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(231, 76, 60, 0); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -468px 0; }
+            100% { background-position: 468px 0; }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: var(--white);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 10000;
+            animation: slideInLeft 0.5s ease;
+            display: none;
+        }
+        .notification.show {
+            display: block;
+        }
+
+        /* Image error fallback */
+        .image-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient);
+            color: white;
+            font-size: 4rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+            .nav-links {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 80px);
+                background: var(--dark);
+                flex-direction: column;
+                padding: 2rem;
+                transition: var(--transition);
+            }
+            .nav-links.active {
+                left: 0;
+            }
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .hero p {
+                font-size: 1.2rem;
+            }
+            .hero-logo {
+                width: 120px;
+                height: 120px;
+                font-size: 4rem;
+            }
+            .about-content,
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .logo-title {
+                font-size: 1.2rem;
+            }
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+            }
+            .service-image {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="loader-container">
+            <div class="loader-logo">CK</div>
+            <div class="loader-text">C.K Restaurant</div>
+            <div class="loader-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">Item added to cart!</div>
+
+    <!-- Cart Overlay -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 40px; height: 40px; background: var(--gradient); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: white; font-weight: 800;">CK</div>
+                <h2>Your Cart 🛒</h2>
+            </div>
+            <button onclick="toggleCart()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--dark);">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p>Your cart is empty</p>
+        </div>
+        <div class="cart-total" id="cartTotal">Total: ₦0</div>
+        <button class="cta-button" onclick="checkout()" style="width: 100%; margin-top: 1rem;">Checkout</button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo-link">
+                <div class="logo-container">
+                    <div class="logo-icon">CK</div>
+                    <div class="logo-text">
+                        <span class="logo-title">C.K Restaurant</span>
+                        <span class="logo-subtitle">Fast Food & More</span>
+                    </div>
+                </div>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="#" onclick="toggleCart()" style="font-size: 1.5rem;">🛒 <span id="cartCount">0</span></a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-logo">CK</div>
+            <h1>C.K Restaurant & Fast Food</h1>
+            <p>A Taste You Can Remember</p>
+            <p style="font-size: 1.2rem;">Low Cost, High Quality</p>
+            <a href="#products" class="cta-button">Order Now</a>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section" id="about" style="background: var(--white);">
+        <h2 class="section-title">About Us</h2>
+        <div class="about-content">
+            <div>
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                    <div class="logo-icon" style="width: 60px; height: 60px; font-size: 2rem;">CK</div>
+                    <div>
+                        <h3 style="font-size: 1.5rem;">Our Story</h3>
+                        <p style="color: var(--primary); font-weight: 600;">Since 2010</p>
+                    </div>
+                </div>
+                <p style="margin-bottom: 1rem;">Founded in 2010, C.K Restaurant & Fast Food has been serving delicious, high-quality meals at affordable prices. Located at No. 27 Rufaidah Yoghourt, Yan Taya Junction, we've become a household name in the community.</p>
+                <p style="margin-bottom: 1rem;">Our commitment to quality and customer satisfaction has made us the go-to destination for fast food lovers. We believe that great food shouldn't cost a fortune, and we prove it every day with our extensive menu and exceptional service.</p>
+                <p>With over a decade of experience, we continue to innovate and expand our offerings while maintaining the authentic taste that our customers love and remember.</p>
+            </div>
+            <div class="founder-card">
+                <div class="founder-avatar">
+                    <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=400&h=400&fit=crop&crop=face" 
+                         alt="Founder Chef" 
+                         onerror="this.style.display='none'; this.parentElement.innerHTML='👨‍🍳'">
+                </div>
+                <h3>Chef Karim</h3>
+                <p style="color: var(--primary); font-weight: 600;">Founder & Head Chef</p>
+                <p>With 20+ years of culinary experience, Chef Karim brings passion and expertise to every dish. His vision of providing restaurant-quality food at street-food prices has revolutionized the local food industry.</p>
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <p style="font-size: 0.9rem; color: #666;">🍽️ C.K Restaurant & Fast Food</p>
+                    <p style="font-size: 0.9rem; color: #666;">"A Taste You Can Remember"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section with Real Images -->
+    <section class="section" id="services" style="background: var(--light);">
+        <h2 class="section-title">Our Services</h2>
+        <div class="services-grid">
+            <!-- Event Management -->
+            <div class="service-card">
+                <div class="service-image">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQACGTg428WvLARgb1jpSY-G7kQWN8tte4k1Q&s" 
+                         alt="Event Management"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23f093fb%22 width=%22600%22 height=%22400%22/%3E%3Ctext x=%22300%22 y=%22200%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2280%22%3E🎉%3C/text%3E%3C/svg%3E'">
+                    <div class="service-image-overlay">
+                        <div class="service-image-text">Event Management</div>
+                    </div>
+                </div>
+                <div class="service-info">
+                    <h3>Event Management</h3>
+                    <p>Full catering services for weddings, birthdays, corporate events, and special occasions. We handle everything from menu planning to execution.</p>
+                    <div class="service-features">
+                        <span class="feature-tag">Weddings</span>
+                        <span class="feature-tag">Birthdays</span>
+                        <span class="feature-tag">Corporate</span>
+                        <span class="feature-tag">Custom Menu</span>
+                    </div>
+                    <button class="service-cta" onclick="alert('Contact us for event management inquiries!')">Book Now</button>
+                </div>
+            </div>
+
+            <!-- Food Delivery -->
+            <div class="service-card">
+                <div class="service-image">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdUO4ptrtgOFPN77USE1K6hikI5jVboAXG5A&s" 
+                         alt="Food Delivery"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%234facfe%22 width=%22600%22 height=%22400%22/%3E%3Ctext x=%22300%22 y=%22200%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2280%22%3E🛵%3C/text%3E%3C/svg%3E'">
+                    <div class="service-image-overlay">
+                        <div class="service-image-text">Food Delivery</div>
+                    </div>
+                </div>
+                <div class="service-info">
+                    <h3>Food Delivery</h3>
+                    <p>Fast and reliable delivery service to your doorstep. Hot, fresh, and on-time delivery within the city. Order online or call us!</p>
+                    <div class="service-features">
+                        <span class="feature-tag">Fast Delivery</span>
+                        <span class="feature-tag">Hot & Fresh</span>
+                        <span class="feature-tag">City Wide</span>
+                        <span class="feature-tag">Real-time Tracking</span>
+                    </div>
+                    <button class="service-cta" onclick="alert('Order for delivery now!')">Order Delivery</button>
+                </div>
+            </div>
+
+            <!-- Decoration -->
+            <div class="service-card">
+                <div class="service-image">
+                    <img src="data:image/jpeg;base64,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" 
+                         alt="Decoration"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%2343e97b%22 width=%22600%22 height=%22400%22/%3E%3Ctext x=%22300%22 y=%22200%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2280%22%3E🎨%3C/text%3E%3C/svg%3E'">
+                    <div class="service-image-overlay">
+                        <div class="service-image-text">Decoration</div>
+                    </div>
+                </div>
+                <div class="service-info">
+                    <h3>Decoration</h3>
+                    <p>Professional event decoration services to make your occasions memorable. From table settings to venue decoration.</p>
+                    <div class="service-features">
+                        <span class="feature-tag">Venue Setup</span>
+                        <span class="feature-tag">Table Styling</span>
+                        <span class="feature-tag">Floral Design</span>
+                        <span class="feature-tag">Lighting</span>
+                    </div>
+                    <button class="service-cta" onclick="alert('Let us decorate your next event!')">Get a Quote</button>
+                </div>
+            </div>
+
+            <!-- Catering -->
+            <div class="service-card">
+                <div class="service-image">
+                    <img src="https://images.unsplash.com/photo-1555244162-803834f70033?w=600&h=400&fit=crop" 
+                         alt="Catering"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23fa709a%22 width=%22600%22 height=%22400%22/%3E%3Ctext x=%22300%22 y=%22200%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2280%22%3E🍽️%3C/text%3E%3C/svg%3E'">
+                    <div class="service-image-overlay">
+                        <div class="service-image-text">Catering</div>
+                    </div>
+                </div>
+                <div class="service-info">
+                    <h3>Catering</h3>
+                    <p>Customizable catering packages for any group size. Perfect for office lunches, family gatherings, and parties.</p>
+                    <div class="service-features">
+                        <span class="feature-tag">Office Lunch</span>
+                        <span class="feature-tag">Family Events</span>
+                        <span class="feature-tag">Party Packages</span>
+                        <span class="feature-tag">Custom Menu</span>
+                    </div>
+                    <button class="service-cta" onclick="alert('Inquire about our catering packages!')">View Packages</button>
+                </div>
+            </div>
+
+            <!-- Custom Orders -->
+            <div class="service-card">
+                <div class="service-image">
+                    <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=600&h=400&fit=crop" 
+                         alt="Custom Orders"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23a18cd1%22 width=%22600%22 height=%22400%22/%3E%3Ctext x=%22300%22 y=%22200%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2280%22%3E🎂%3C/text%3E%3C/svg%3E'">
+                    <div class="service-image-overlay">
+                        <div class="service-image-text">Custom Orders</div>
+                    </div>
+                </div>
+                <div class="service-info">
+                    <h3>Custom Orders</h3>
+                    <p>Special dietary requirements? Custom menu requests? We accommodate your needs with personalized service.</p>
+                    <div class="service-features">
+                        <span class="feature-tag">Dietary Needs</span>
+                        <span class="feature-tag">Custom Menu</span>
+                        <span class="feature-tag">Special Events</span>
+                        <span class="feature-tag">Bulk Orders</span>
+                    </div>
+                    <button class="service-cta" onclick="alert('Tell us your custom requirements!')">Customize Now</button>
+                </div>
+            </div>
+
+            <!-- Dine-in Experience -->
+            <div class="service-card">
+                <div class="service-image">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop" 
+                         alt="Dine-in Experience"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect fill=%22%23fad0c4%22 width=%22600%22 height=%22400%22/%3E%3Ctext x=%22300%22 y=%22200%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2280%22%3E🏠%3C/text%3E%3C/svg%3E'">
+                    <div class="service-image-overlay">
+                        <div class="service-image-text">Dine-in Experience</div>
+                    </div>
+                </div>
+                <div class="service-info">
+                    <h3>Dine-in Experience</h3>
+                    <p>Enjoy our cozy and welcoming atmosphere. Perfect for family dinners, dates, or casual meetups with friends.</p>
+                    <div class="service-features">
+                        <span class="feature-tag">Cozy Ambiance</span>
+                        <span class="feature-tag">Family Friendly</span>
+                        <span class="feature-tag">WiFi Available</span>
+                        <span class="feature-tag">Outdoor Seating</span>
+                    </div>
+                    <button class="service-cta" onclick="alert('Visit us today for a great dining experience!')">Reserve a Table</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="section categories" id="products">
+        <h2 class="section-title">Our Menu</h2>
+        <div class="category-filter" id="categoryFilter">
+            <button class="filter-btn active" data-category="all">All Items</button>
+            <button class="filter-btn" data-category="snacks">Snacks</button>
+            <button class="filter-btn" data-category="fastfood">Fast Food</button>
+            <button class="filter-btn" data-category="juice">Juice & Drinks</button>
+            <button class="filter-btn" data-category="icecream">Ice Creams</button>
+            <button class="filter-btn" data-category="chocolate">Chocolate</button>
+            <button class="filter-btn" data-category="tea">Tea & Coffee</button>
+            <button class="filter-btn" data-category="shawarma">Shawarma</button>
+            <button class="filter-btn" data-category="pizza">Pizza</button>
+            <button class="filter-btn" data-category="burger">Burger</button>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section" id="contact" style="background: var(--light);">
+        <h2 class="section-title">Contact Us</h2>
+        <div class="contact-container">
+            <form class="contact-form" id="contactForm">
+                <input type="text" placeholder="Your Name" required>
+                <input type="email" placeholder="Your Email" required>
+                <input type="tel" placeholder="Phone Number">
+                <textarea rows="5" placeholder="Your Message" required></textarea>
+                <button type="submit" class="cta-button">Send Message</button>
+            </form>
+            <div class="contact-info">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="logo-icon" style="width: 50px; height: 50px; font-size: 1.5rem;">CK</div>
+                    <div>
+                        <h3>C.K Restaurant</h3>
+                        <p style="color: var(--primary);">A Taste You Can Remember</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">📍</span>
+                    <div>
+                        <h4>Address</h4>
+                        <p>No. 27 Rufaidah Yoghourt, Yan Taya Junction</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">📞</span>
+                    <div>
+                        <h4>Phone</h4>
+                        <p>+234 803 436 4691</p>
+                        <p>+234 902 553 6790</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">✉️</span>
+                    <div>
+                        <h4>Email</h4>
+                        <p>info@ckrestaurant.com</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">🕐</span>
+                    <div>
+                        <h4>Working Hours</h4>
+                        <p>Mon - Sat: 8:00 AM - 10:00 PM</p>
+                        <p>Sunday: 10:00 AM - 8:00 PM</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">CK</div>
+                <h3>C.K Restaurant</h3>
+                <p>A taste you can remember</p>
+                <p>Low cost, high quality</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul style="list-style: none;">
+                    <li><a href="#home" style="color: var(--white);">Home</a></li>
+                    <li><a href="#about" style="color: var(--white);">About</a></li>
+                    <li><a href="#services" style="color: var(--white);">Services</a></li>
+                    <li><a href="#products" style="color: var(--white);">Products</a></li>
+                    <li><a href="#contact" style="color: var(--white);">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Follow Us</h4>
+                <p>Facebook | Instagram | Twitter</p>
+                <p>@ckrestaurant</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <p>&copy; 2024 C.K Restaurant & Fast Food. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Product Database with image URLs
+        const products = [
+            // Snacks (10 items)
+            { id: 1, name: "Meat Pie", category: "snacks", price: 500, image: "https://images.unsplash.com/photo-1604152135912-04a022e23696?w=400&h=300&fit=crop", description: "Flaky pastry filled with seasoned meat" },
+            { id: 2, name: "Samosa", category: "snacks", price: 300, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=300&fit=crop", description: "Crispy triangular pastry with spiced filling" },
+            { id: 3, name: "Spring Rolls", category: "snacks", price: 400, image: "https://images.unsplash.com/photo-1606525437817-0055f98a1003?w=400&h=300&fit=crop", description: "Crispy rolls with vegetable filling" },
+            { id: 4, name: "Chicken Wings", category: "snacks", price: 800, image: "https://images.unsplash.com/photo-1608039755401-742074f0548d?w=400&h=300&fit=crop", description: "Spicy grilled chicken wings" },
+            { id: 5, name: "French Fries", category: "snacks", price: 600, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&h=300&fit=crop", description: "Golden crispy french fries" },
+            { id: 6, name: "Mozzarella Sticks", category: "snacks", price: 700, image: "https://images.unsplash.com/photo-1531749668029-2db88e4276c7?w=400&h=300&fit=crop", description: "Cheesy mozzarella sticks with dip" },
+            { id: 7, name: "Onion Rings", category: "snacks", price: 500, image: "https://images.unsplash.com/photo-1639024471283-03518883512d?w=400&h=300&fit=crop", description: "Crispy battered onion rings" },
+            { id: 8, name: "Nachos", category: "snacks", price: 900, image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?w=400&h=300&fit=crop", description: "Loaded nachos with cheese and salsa" },
+            { id: 9, name: "Popcorn Chicken", category: "snacks", price: 750, image: "https://images.unsplash.com/photo-1562967914-608f82629710?w=400&h=300&fit=crop", description: "Bite-sized crispy chicken pieces" },
+            { id: 10, name: "Fish Fingers", category: "snacks", price: 850, image: "https://images.unsplash.com/photo-1599481238437-c9e79b02c805?w=400&h=300&fit=crop", description: "Crispy breaded fish strips" },
+
+            // Fast Food (12 items)
+            { id: 11, name: "Jollof Rice", category: "fastfood", price: 1000, image: "https://images.unsplash.com/photo-1604329760661-e71dc83f5f26?w=400&h=300&fit=crop", description: "Classic Nigerian jollof rice with chicken" },
+            { id: 12, name: "Fried Rice", category: "fastfood", price: 1200, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&h=300&fit=crop", description: "Special fried rice with mixed vegetables" },
+            { id: 13, name: "Spaghetti", category: "fastfood", price: 900, image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&h=300&fit=crop", description: "Pasta in rich tomato sauce" },
+            { id: 14, name: "Yam & Egg", category: "fastfood", price: 800, image: "https://images.unsplash.com/photo-1608039829572-fa0858f80438?w=400&h=300&fit=crop", description: "Boiled yam with egg sauce" },
+            { id: 15, name: "Beans & Plantain", category: "fastfood", price: 700, image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=300&fit=crop", description: "Beans porridge with fried plantain" },
+            { id: 16, name: "Coconut Rice", category: "fastfood", price: 1100, image: "https://images.unsplash.com/photo-1596560548464-f010549b84d7?w=400&h=300&fit=crop", description: "Aromatic coconut rice" },
+            { id: 17, name: "Egusi Soup", category: "fastfood", price: 1300, image: "https://images.unsplash.com/photo-1548940740-204726a19be3?w=400&h=300&fit=crop", description: "Rich melon seed soup with assorted meat" },
+            { id: 18, name: "Pounded Yam", category: "fastfood", price: 1500, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=400&h=300&fit=crop", description: "Smooth pounded yam with egusi soup" },
+            { id: 19, name: "Amala & Ewedu", category: "fastfood", price: 1200, image: "https://images.unsplash.com/photo-1599481238371-7a10efc5e47e?w=400&h=300&fit=crop", description: "Amala with ewedu and gbegiri" },
+            { id: 20, name: "Moi Moi", category: "fastfood", price: 600, image: "https://images.unsplash.com/photo-1604152135912-04a022e23696?w=400&h=300&fit=crop", description: "Steamed bean pudding" },
+            { id: 21, name: "Pepper Soup", category: "fastfood", price: 1000, image: "https://images.unsplash.com/photo-1547928576-a4a47237b636?w=400&h=300&fit=crop", description: "Spicy pepper soup with fish" },
+            { id: 22, name: "Suya", category: "fastfood", price: 900, image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=300&fit=crop", description: "Spicy grilled meat skewers" },
+
+            // Juice & Soft Drinks (10 items)
+            { id: 23, name: "Orange Juice", category: "juice", price: 500, image: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&h=300&fit=crop", description: "Freshly squeezed orange juice" },
+            { id: 24, name: "Pineapple Juice", category: "juice", price: 500, image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop", description: "Sweet pineapple juice" },
+            { id: 25, name: "Watermelon Juice", category: "juice", price: 500, image: "https://images.unsplash.com/photo-1553530666-ba11a90bb6a5?w=400&h=300&fit=crop", description: "Refreshing watermelon juice" },
+            { id: 26, name: "Zobo Drink", category: "juice", price: 300, image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop", description: "Traditional hibiscus drink" },
+            { id: 27, name: "Kunu", category: "juice", price: 300, image: "https://images.unsplash.com/photo-1553530666-ba11a90bb6a5?w=400&h=300&fit=crop", description: "Millet-based traditional drink" },
+            { id: 28, name: "Coca-Cola", category: "juice", price: 400, image: "https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=400&h=300&fit=crop", description: "Classic cola drink" },
+            { id: 29, name: "Fanta", category: "juice", price: 400, image: "https://images.unsplash.com/photo-1624517452488-04869289c4f2?w=400&h=300&fit=crop", description: "Orange flavored soft drink" },
+            { id: 30, name: "Sprite", category: "juice", price: 400, image: "https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=400&h=300&fit=crop", description: "Lemon-lime soft drink" },
+            { id: 31, name: "Chapman", category: "juice", price: 700, image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop", description: "Special Nigerian mocktail" },
+            { id: 32, name: "Smoothie", category: "juice", price: 800, image: "https://images.unsplash.com/photo-1553530979-7ee52a2670c4?w=400&h=300&fit=crop", description: "Mixed fruit smoothie" },
+
+            // Ice Creams (8 items)
+            { id: 33, name: "Vanilla Scoop", category: "icecream", price: 400, image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&h=300&fit=crop", description: "Classic vanilla ice cream" },
+            { id: 34, name: "Chocolate Scoop", category: "icecream", price: 400, image: "https://images.unsplash.com/photo-1557142046-c704a3adf364?w=400&h=300&fit=crop", description: "Rich chocolate ice cream" },
+            { id: 35, name: "Strawberry Scoop", category: "icecream", price: 400, image: "https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=400&h=300&fit=crop", description: "Fresh strawberry ice cream" },
+            { id: 36, name: "Banana Split", category: "icecream", price: 900, image: "https://images.unsplash.com/photo-1545250299-8cf7cd5c5086?w=400&h=300&fit=crop", description: "Classic banana split sundae" },
+            { id: 37, name: "Sundae", category: "icecream", price: 800, image: "https://images.unsplash.com/photo-1545250299-8cf7cd5c5086?w=400&h=300&fit=crop", description: "Ice cream sundae with toppings" },
+            { id: 38, name: "Milkshake", category: "icecream", price: 700, image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=300&fit=crop", description: "Thick creamy milkshake" },
+            { id: 39, name: "Frozen Yogurt", category: "icecream", price: 600, image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=300&fit=crop", description: "Healthy frozen yogurt" },
+            { id: 40, name: "Ice Cream Cone", category: "icecream", price: 500, image: "https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=400&h=300&fit=crop", description: "Double scoop ice cream cone" },
+
+            // Chocolate (5 items)
+            { id: 41, name: "Chocolate Bar", category: "chocolate", price: 600, image: "https://images.unsplash.com/photo-1606312619070-d48b4c652a52?w=400&h=300&fit=crop", description: "Premium chocolate bar" },
+            { id: 42, name: "Chocolate Cake", category: "chocolate", price: 1500, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=300&fit=crop", description: "Rich chocolate cake slice" },
+            { id: 43, name: "Brownie", category: "chocolate", price: 500, image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&h=300&fit=crop", description: "Fudgy chocolate brownie" },
+            { id: 44, name: "Chocolate Muffin", category: "chocolate", price: 400, image: "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=400&h=300&fit=crop", description: "Soft chocolate muffin" },
+            { id: 45, name: "Hot Chocolate", category: "chocolate", price: 500, image: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&h=300&fit=crop", description: "Warm hot chocolate drink" },
+
+            // Tea & Coffee (8 items)
+            { id: 46, name: "Lipton Tea", category: "tea", price: 300, image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&h=300&fit=crop", description: "Classic Lipton tea" },
+            { id: 47, name: "Green Tea", category: "tea", price: 400, image: "https://images.unsplash.com/photo-1558160074-4d7d8bdf4256?w=400&h=300&fit=crop", description: "Healthy green tea" },
+            { id: 48, name: "Cappuccino", category: "tea", price: 800, image: "https://images.unsplash.com/photo-1534778101976-62847782c213?w=400&h=300&fit=crop", description: "Italian cappuccino" },
+            { id: 49, name: "Espresso", category: "tea", price: 600, image: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=400&h=300&fit=crop", description: "Strong espresso shot" },
+            { id: 50, name: "Latte", category: "tea", price: 700, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=300&fit=crop", description: "Smooth latte" },
+            { id: 51, name: "Milo", category: "tea", price: 500, image: "https://images.unsplash.com/photo-1572448862527-d3c904757ebf?w=400&h=300&fit=crop", description: "Hot milo drink" },
+            { id: 52, name: "Bournvita", category: "tea", price: 500, image: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&h=300&fit=crop", description: "Chocolate malt drink" },
+            { id: 53, name: "Herbal Tea", category: "tea", price: 400, image: "https://images.unsplash.com/photo-1558160074-4d7d8bdf4256?w=400&h=300&fit=crop", description: "Calming herbal tea" },
+
+            // Shawarma (6 items)
+            { id: 54, name: "Chicken Shawarma", category: "shawarma", price: 1200, image: "https://images.unsplash.com/photo-1561651823-34feb0220929?w=400&h=300&fit=crop", description: "Classic chicken shawarma wrap" },
+            { id: 55, name: "Beef Shawarma", category: "shawarma", price: 1300, image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400&h=300&fit=crop", description: "Tasty beef shawarma" },
+            { id: 56, name: "Mixed Shawarma", category: "shawarma", price: 1500, image: "https://images.unsplash.com/photo-1645113540582-cd5dc858a36e?w=400&h=300&fit=crop", description: "Chicken and beef combo" },
+            { id: 57, name: "Shawarma Plate", category: "shawarma", price: 2000, image: "https://images.unsplash.com/photo-1598701520481-262696fe6e7b?w=400&h=300&fit=crop", description: "Deconstructed shawarma plate" },
+            { id: 58, name: "Large Shawarma", category: "shawarma", price: 1800, image: "https://images.unsplash.com/photo-1561651823-34feb0220929?w=400&h=300&fit=crop", description: "Extra large shawarma" },
+            { id: 59, name: "Shawarma & Chips", category: "shawarma", price: 1700, image: "https://images.unsplash.com/photo-1598701520481-262696fe6e7b?w=400&h=300&fit=crop", description: "Shawarma with french fries" },
+
+            // Pizza (6 items)
+            { id: 60, name: "Pepperoni Pizza", category: "pizza", price: 2500, image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400&h=300&fit=crop", description: "Classic pepperoni pizza" },
+            { id: 61, name: "Margherita Pizza", category: "pizza", price: 2000, image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=300&fit=crop", description: "Fresh tomato and mozzarella" },
+            { id: 62, name: "BBQ Chicken Pizza", category: "pizza", price: 2800, image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop", description: "BBQ chicken with onions" },
+            { id: 63, name: "Supreme Pizza", category: "pizza", price: 3000, image: "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=400&h=300&fit=crop", description: "Loaded supreme pizza" },
+            { id: 64, name: "Veggie Pizza", category: "pizza", price: 2200, image: "https://images.unsplash.com/photo-1571066811602-716837d681de?w=400&h=300&fit=crop", description: "Fresh vegetable pizza" },
+            { id: 65, name: "Meat Lovers Pizza", category: "pizza", price: 3200, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&h=300&fit=crop", description: "All meat combination" },
+
+            // Burger (6 items)
+            { id: 66, name: "Beef Burger", category: "burger", price: 1500, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop", description: "Classic beef burger" },
+            { id: 67, name: "Chicken Burger", category: "burger", price: 1400, image: "https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&h=300&fit=crop", description: "Crispy chicken burger" },
+            { id: 68, name: "Cheese Burger", category: "burger", price: 1700, image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&h=300&fit=crop", description: "Double cheese burger" },
+            { id: 69, name: "Double Decker", category: "burger", price: 2200, image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&h=300&fit=crop", description: "Double patty burger" },
+            { id: 70, name: "Fish Burger", category: "burger", price: 1600, image: "https://images.unsplash.com/photo-1586816001966-79b736744398?w=400&h=300&fit=crop", description: "Crispy fish fillet burger" },
+            { id: 71, name: "Veggie Burger", category: "burger", price: 1200, image: "https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=400&h=300&fit=crop", description: "Plant-based veggie burger" }
+        ];
+
+        let cart = [];
+        let currentFilter = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Preloader
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('fade-out');
+            }, 2000);
+
+            renderProducts();
+            setupEventListeners();
+            initScrollAnimation();
+        });
+
+        // Render Products with images
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const filtered = currentFilter === 'all' ? products : products.filter(p => p.category === currentFilter);
+
+            grid.innerHTML = filtered.map(product => `
+                <div class="product-card" data-category="${product.category}">
+                    <div class="product-image">
+                        <div class="product-image-loading" id="loading-${product.id}">
+                            <div class="loading-spinner"></div>
+                        </div>
+                        <img src="${product.image}" 
+                             alt="${product.name}"
+                             loading="lazy"
+                             onload="this.previousElementSibling.classList.add('hidden')"
+                             onerror="handleImageError(this, '${product.name.charAt(0)}')">
+                        <span class="product-badge">${product.category}</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-footer">
+                            <span class="product-price">₦${product.price.toLocaleString()}</span>
+                            <button class="add-to-cart" onclick="addToCart(${product.id})">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Animate cards on render
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.05}s`;
+            });
+        }
+
+        // Handle image loading errors
+        function handleImageError(img, fallbackText) {
+            const fallback = document.createElement('div');
+            fallback.className = 'image-fallback';
+            fallback.textContent = fallbackText;
+            img.parentNode.appendChild(fallback);
+            img.style.display = 'none';
+            if (img.previousElementSibling) {
+                img.previousElementSibling.classList.add('hidden');
+            }
+        }
+
+        // Add to Cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCart();
+            showNotification();
+        }
+
+        // Update Cart Display
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            cartCount.textContent = totalItems;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p>Your cart is empty</p>';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <img src="${item.image}" alt="${item.name}" style="width: 50px; height: 50px; border-radius: 10px; object-fit: cover;" onerror="this.style.display='none'">
+                            <div>
+                                <strong>${item.name}</strong>
+                                <p>₦${item.price.toLocaleString()} x ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <div>
+                            <button onclick="removeFromCart(${item.id})" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            cartTotal.textContent = `Total: ₦${totalPrice.toLocaleString()}`;
+        }
+
+        // Remove from Cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCart();
+        }
+
+        // Toggle Cart
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('cartOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // Show Notification
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // Checkout
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            alert(`Thank you for your order!\nTotal: ₦${total.toLocaleString()}\n\nPlease call +234 803 436 4691 to confirm your order.`);
+            cart = [];
+            updateCart();
+            toggleCart();
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Mobile Menu
+            const hamburger = document.getElementById('hamburger');
+            const navLinks = document.getElementById('navLinks');
+
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('active');
+                navLinks.classList.toggle('active');
+            });
+
+            // Close mobile menu on link click
+            navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    hamburger.classList.remove('active');
+                    navLinks.classList.remove('active');
+                });
+            });
+
+            // Category Filter
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.category;
+                    renderProducts();
+                });
+            });
+
+            // Cart Overlay
+            document.getElementById('cartOverlay').addEventListener('click', toggleCart);
+
+            // Contact Form
+            document.getElementById('contactForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert('Thank you for your message! We will get back to you shortly.');
+                e.target.reset();
+            });
+
+            // Smooth scroll for navigation
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        }
+
+        // Scroll Animation
+        function initScrollAnimation() {
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 100) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+
+                // Active nav link
+                const sections = document.querySelectorAll('.section, .hero');
+                const navLinks = document.querySelectorAll('.nav-links a');
+
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 100;
+                    const sectionHeight = section.clientHeight;
+                    if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                        const id = section.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
